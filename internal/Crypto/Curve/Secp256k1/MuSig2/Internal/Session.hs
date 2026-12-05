@@ -25,7 +25,7 @@ module Crypto.Curve.Secp256k1.MuSig2.Internal.Session (
 
 import Control.DeepSeq (NFData (..), ($!!))
 import Control.Monad (when)
-import Crypto.Curve.Secp256k1 (add, neg, serialize_point, verify_schnorr', _CURVE_G)
+import Crypto.Curve.Secp256k1 (add, neg, verify_schnorr', _CURVE_G)
 import Crypto.Curve.Secp256k1.MuSig2.Internal.Error (SignError (..))
 import Crypto.Curve.Secp256k1.MuSig2.Internal.Hash (hashChallenge, hashNonceCoef)
 import Crypto.Curve.Secp256k1.MuSig2.Internal.KeyAgg (KeyAggContext (..), aggXOnlyPubKey, keyAggCoefficient)
@@ -39,7 +39,7 @@ import Crypto.Curve.Secp256k1.MuSig2.Internal.Nonce (
   secNoncePubKey,
   secNoncePubNonce,
  )
-import Crypto.Curve.Secp256k1.MuSig2.Internal.Point (gContext, hasEvenYBytes, isInfinity, mulGPublic, mulPublic)
+import Crypto.Curve.Secp256k1.MuSig2.Internal.Point (cbytes, gContext, hasEvenYBytes, isInfinity, mulGPublic, mulPublic)
 import Crypto.Curve.Secp256k1.MuSig2.Internal.Scalar (SecScalar, curveOrder, hashToScalar, integerToBytes32, modQ, signScalar)
 import Crypto.Curve.Secp256k1.MuSig2.Internal.Types (
   AggNonce (..),
@@ -103,7 +103,7 @@ newSession ctx aggNonce msg =
   b = hashToScalar (hashNonceCoef [aggNonceBytes aggNonce, qx, msg])
   r' = add (aggNonceR1 aggNonce) (mulPublic (aggNonceR2 aggNonce) b)
   r = if isInfinity r' then _CURVE_G else r'
-  rBytes = serialize_point r
+  rBytes = cbytes r
 
 -- | The key aggregation context of a session.
 sessionKeyAgg :: Session -> KeyAggContext
