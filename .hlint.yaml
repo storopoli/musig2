@@ -1,0 +1,10 @@
+# rnf = rwhnf evaluates a value only to weak head normal form, so a
+# constructor with a lazy payload (SigRoundBlame's NonEmpty, fixed in #74)
+# keeps bottoms and secret-adjacent thunks alive. Derive NFData via Generic,
+# or match each constructor and rnf every field. A strict field that is
+# already in WHNF needs only `seq`.
+
+- functions:
+    - name: Control.DeepSeq.rwhnf
+      within: []
+      message: "Do not use rwhnf in an NFData instance: match each constructor and rnf every field, or derive NFData via Generic. rwhnf left SigRoundBlame's blames unforced (#74)."

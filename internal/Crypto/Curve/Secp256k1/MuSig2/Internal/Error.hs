@@ -1,3 +1,7 @@
+{-# LANGUAGE DeriveAnyClass #-}
+{-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE DerivingStrategies #-}
+
 {- |
 Module: Crypto.Curve.Secp256k1.MuSig2.Internal.Error
 Copyright: (c) 2025 Jose Storopoli
@@ -15,8 +19,9 @@ module Crypto.Curve.Secp256k1.MuSig2.Internal.Error (
   SignError (..),
 ) where
 
-import Control.DeepSeq (NFData (..), rwhnf)
+import Control.DeepSeq (NFData)
 import Control.Exception (Exception)
+import GHC.Generics (Generic)
 
 -- | Why a byte string (or a @ppad-secp256k1@ point) is not a valid value of the requested type.
 data DecodeError
@@ -39,12 +44,10 @@ data DecodeError
     ScalarOutOfRange
   | -- | A scalar that must be non-zero (a secret key or nonce) is zero.
     ScalarZero
-  deriving (Eq, Show)
+  deriving stock (Eq, Show, Generic)
+  deriving anyclass (NFData)
 
 instance Exception DecodeError
-
-instance NFData DecodeError where
-  rnf = rwhnf
 
 -- | Key aggregation and tweaking failures.
 data KeyAggError
@@ -58,12 +61,10 @@ data KeyAggError
     TaprootTweakOutOfRange
   | -- | The Taproot merkle root is not 32 bytes; carries the actual length.
     InvalidMerkleRootLength !Int
-  deriving (Eq, Show)
+  deriving stock (Eq, Show, Generic)
+  deriving anyclass (NFData)
 
 instance Exception KeyAggError
-
-instance NFData KeyAggError where
-  rnf = rwhnf
 
 {- | Nonce generation failures. 'Crypto.Curve.Secp256k1.MuSig2.nonceGen'
 fails only for invalid inputs; the last two constructors come from the
@@ -85,12 +86,10 @@ data NonceGenError
     \(n\)); 'Crypto.Curve.Secp256k1.MuSig2.nonceGen' draws again instead.
     -}
     NonceIsZero
-  deriving (Eq, Show)
+  deriving stock (Eq, Show, Generic)
+  deriving anyclass (NFData)
 
 instance Exception NonceGenError
-
-instance NFData NonceGenError where
-  rnf = rwhnf
 
 {- | Signing failures.
 
@@ -127,9 +126,7 @@ data SignError
     public nonce, so it rejects this and blames the nonce aggregator.
     -}
     AggOtherNonceAtInfinity
-  deriving (Eq, Show)
+  deriving stock (Eq, Show, Generic)
+  deriving anyclass (NFData)
 
 instance Exception SignError
-
-instance NFData SignError where
-  rnf = rwhnf
