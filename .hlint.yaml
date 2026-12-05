@@ -1,10 +1,84 @@
-# rnf = rwhnf evaluates a value only to weak head normal form, so a
-# constructor with a lazy payload (SigRoundBlame's NonEmpty, fixed in #74)
-# keeps bottoms and secret-adjacent thunks alive. Derive NFData via Generic,
-# or match each constructor and rnf every field. A strict field that is
-# already in WHNF needs only `seq`.
+# Project-specific cryptographic and concurrency invariants enforced by HLint.
+
+- modules:
+    - name: System.Random
+      within: []
+      message: "Use System.Entropy (getEntropy) instead of System.Random for cryptographic randomness."
 
 - functions:
+    - name: Crypto.Curve.Secp256k1.serialize_point
+      within: [Crypto.Curve.Secp256k1.MuSig2.Internal.Point]
+      message: "Use cbytes (finite points) or cbytesExt (infinity as 33 zero bytes) from Internal.Point instead of serialize_point directly; serialize_point encodes infinity as 02 || 0^32 (see #58)."
+
+    - name: Crypto.Curve.Secp256k1.parse_point
+      within: [Crypto.Curve.Secp256k1.MuSig2.Internal.Types]
+      message: "Use decodeCPoint or decode instead of parse_point directly; parse_point accepts non-canonical 32- and 65-byte keys."
+
+    - name: Crypto.Curve.Secp256k1.is_inf
+      within: []
+      message: "Use isInfinity from Internal.Point instead of is_inf; is_inf checks only Z = 0 and misclassifies invalid Z = 0 triples like (0, 0, 0) (see #76)."
+
+    - name: GHC.Exts.readIntArray#
+      within: []
+      message: "Use atomicReadIntArray# instead of readIntArray# so concurrent reads synchronize with casIntArray# on weakly-ordered architectures (see #75)."
+
+    - name: Crypto.Curve.Secp256k1.mul_vartime
+      within: [Crypto.Curve.Secp256k1.MuSig2.Internal.Point]
+      message: "Use mulPublic (public scalars) or mulGSecret (secret scalars) from Internal.Point instead of calling mul_vartime directly (see #63)."
+
+    - name: Data.Word.Wider.to_vartime
+      within: [Crypto.Curve.Secp256k1.MuSig2.Internal.Scalar]
+      message: "Do not convert secret scalars with to_vartime; keep secrets in SecScalar via Internal.Scalar (see #63)."
+
+    - name: Data.Word.Wider.from_vartime
+      within: [Crypto.Curve.Secp256k1.MuSig2.Internal.Scalar, Scalars]
+      message: "Do not convert secret scalars with from_vartime; keep secrets in SecScalar via Internal.Scalar (see #63)."
+
+    - name: Numeric.Montgomery.Secp256k1.Curve.eq_vartime
+      within: [Crypto.Curve.Secp256k1.MuSig2.Internal.Point]
+      message: "eq_vartime is for public point coordinate checks in Internal.Point only; never use it on secrets (see #63)."
+
+    # rnf = rwhnf evaluates a value only to weak head normal form, so a
+    # constructor with a lazy payload (SigRoundBlame's NonEmpty, fixed in #74)
+    # keeps bottoms and secret-adjacent thunks alive. Derive NFData via Generic,
+    # or match each constructor and rnf every field. A strict field that is
+    # already in WHNF needs only `seq`.
     - name: Control.DeepSeq.rwhnf
       within: []
       message: "Do not use rwhnf in an NFData instance: match each constructor and rnf every field, or derive NFData via Generic. rwhnf left SigRoundBlame's blames unforced (#74)."
+
+- error:
+    lhs: x == Crypto.Curve.Secp256k1._CURVE_ZERO
+    rhs: isInfinity x
+    name: "Use isInfinity instead of == _CURVE_ZERO"
+    note: "ppad-secp256k1 Eq Projective treats invalid Z = 0 triples like (0, 0, 0) as equal to _CURVE_ZERO (see #76)."
+
+- error:
+    lhs: Crypto.Curve.Secp256k1._CURVE_ZERO == x
+    rhs: isInfinity x
+    name: "Use isInfinity instead of == _CURVE_ZERO"
+    note: "ppad-secp256k1 Eq Projective treats invalid Z = 0 triples like (0, 0, 0) as equal to _CURVE_ZERO (see #76)."
+
+- error:
+    lhs: (== Crypto.Curve.Secp256k1._CURVE_ZERO)
+    rhs: isInfinity
+    name: "Use isInfinity instead of (== _CURVE_ZERO)"
+    note: "ppad-secp256k1 Eq Projective treats invalid Z = 0 triples like (0, 0, 0) as equal to _CURVE_ZERO (see #76)."
+
+- error:
+    lhs: x /= Crypto.Curve.Secp256k1._CURVE_ZERO
+    rhs: not (isInfinity x)
+    name: "Use not . isInfinity instead of /= _CURVE_ZERO"
+    note: "ppad-secp256k1 Eq Projective treats invalid Z = 0 triples like (0, 0, 0) as equal to _CURVE_ZERO (see #76)."
+
+- error:
+    lhs: Crypto.Curve.Secp256k1._CURVE_ZERO /= x
+    rhs: not (isInfinity x)
+    name: "Use not . isInfinity instead of /= _CURVE_ZERO"
+    note: "ppad-secp256k1 Eq Projective treats invalid Z = 0 triples like (0, 0, 0) as equal to _CURVE_ZERO (see #76)."
+
+- error:
+    lhs: (/= Crypto.Curve.Secp256k1._CURVE_ZERO)
+    rhs: not . isInfinity
+    name: "Use not . isInfinity instead of (/= _CURVE_ZERO)"
+    note: "ppad-secp256k1 Eq Projective treats invalid Z = 0 triples like (0, 0, 0) as equal to _CURVE_ZERO (see #76)."
