@@ -46,7 +46,7 @@ module Crypto.Curve.Secp256k1.MuSig2.Internal.Nonce (
   nonceAgg,
 ) where
 
-import Control.DeepSeq (NFData (..), rwhnf)
+import Control.DeepSeq (NFData (..))
 import Control.Monad (when)
 import Crypto.Curve.Secp256k1.MuSig2.Internal.Error (DecodeError (..), NonceGenError (..))
 import Crypto.Curve.Secp256k1.MuSig2.Internal.Hash (hashAux, hashDetNonce, hashNonce)
@@ -95,7 +95,7 @@ data SecNonce = MkSecNonce
   }
 
 instance NFData SecNonce where
-  rnf (MkSecNonce s pk pn apk m) = rwhnf s `seq` rnf pk `seq` rnf pn `seq` rnf apk `seq` rnf m
+  rnf (MkSecNonce s pk pn apk m) = s `seq` rnf pk `seq` rnf pn `seq` rnf apk `seq` rnf m
 
 -- | The public key the nonce was generated for.
 secNoncePubKey :: SecNonce -> PubKey

@@ -1,3 +1,7 @@
+{-# LANGUAGE DeriveAnyClass #-}
+{-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE DerivingStrategies #-}
+
 {- |
 Module: Crypto.Curve.Secp256k1.MuSig2.Coordinator
 Copyright: (c) 2025 Jose Storopoli
@@ -146,7 +150,7 @@ module Crypto.Curve.Secp256k1.MuSig2.Coordinator (
   SigRoundError (..),
 ) where
 
-import Control.DeepSeq (NFData (..), rwhnf)
+import Control.DeepSeq (NFData (..))
 import Control.Exception (Exception)
 import Crypto.Curve.Secp256k1.MuSig2 (
   AggNonce,
@@ -175,6 +179,7 @@ import qualified Data.IntMap.Strict as IntMap
 import Data.List.NonEmpty (NonEmpty (..), nonEmpty)
 import Data.Sequence (Seq)
 import qualified Data.Sequence as Seq
+import GHC.Generics (Generic)
 
 -- Blame ----------------------------------------------------------------------
 
@@ -185,12 +190,10 @@ data Blame = Blame
   , blameReason :: !BlameReason
   -- ^ What the signer did wrong.
   }
-  deriving (Eq, Show)
+  deriving stock (Eq, Show, Generic)
+  deriving anyclass (NFData)
 
 instance Exception Blame
-
-instance NFData Blame where
-  rnf = rwhnf
 
 -- | Why a signer is blamed.
 data BlameReason
@@ -208,10 +211,8 @@ data BlameReason
     UnknownSigner
   | -- | The round was finished without the signer's contribution.
     MissingContribution
-  deriving (Eq, Show)
-
-instance NFData BlameReason where
-  rnf = rwhnf
+  deriving stock (Eq, Show, Generic)
+  deriving anyclass (NFData)
 
 -- | Contributions by signer index: all of them, or the blame of every missing one.
 collect :: Int -> IntMap a -> Either (NonEmpty Blame) (NonEmpty a)
@@ -384,13 +385,10 @@ data SigRoundError
     blamed.
     -}
     FinalSignatureInvalid
-  deriving (Eq, Show)
+  deriving stock (Eq, Show, Generic)
+  deriving anyclass (NFData)
 
 instance Exception SigRoundError
-
-instance NFData SigRoundError where
-  rnf (SigRoundBlame bs) = rnf bs
-  rnf FinalSignatureInvalid = ()
 
 {- | Ends round two: aggregates the partial signatures (BIP-327
 @PartialSigAgg@) and checks the result with 'verify' against the session's
