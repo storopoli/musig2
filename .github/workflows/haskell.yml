@@ -44,7 +44,7 @@ jobs:
           echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
 
       - name: Setup Haskell
-        uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
+        uses: haskell-actions/setup@9f3ac506801e8cf9661c4418b85eac599d33e426 # v2.13.1
         id: setup
         with:
           ghc-version: ${{ matrix.ghc }}
@@ -100,7 +100,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Haskell
-        uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
+        uses: haskell-actions/setup@9f3ac506801e8cf9661c4418b85eac599d33e426 # v2.13.1
         id: setup-cabal-fmt
         with:
           # cabal-fmt does not build with GHC >= 9.10 yet (base < 4.20)
