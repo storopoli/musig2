@@ -77,7 +77,9 @@
 
         inherit (pkgs.stdenv) cc;
         inherit (hpkgs) ghc;
-        cabal = hpkgs.cabal-install;
+        # Not from hpkgs: Cabal 3.18 rejects the process 1.6.26.1 that ships with
+        # GHC 9.10.3. The cabal CLI does not have to be built with the GHC it drives.
+        cabal = pkgs.cabal-install;
       in
       rec {
         packages.default = hpkgs.${lib};
